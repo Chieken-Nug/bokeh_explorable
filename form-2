@@ -1,0 +1,44 @@
+from ._anvil_designer import Form2Template
+from anvil import *
+import time
+
+
+class Form2(Form2Template):
+  def __init__(self, **properties):
+    # Set Form properties and Data Bindings.
+    super().__init__(**properties)
+    self.click_count=1
+    # Any code you write here will run before the form opens.
+
+  @handle("button_1", "click")
+  def button_1_click(self, **event_args):
+    self.image_1.visible = True
+    self.button_2.visible=True
+    self.image_1.source="_/theme/1.png"
+    pass
+
+  @handle("button_2", "click")
+  def button_2_click(self, **event_args):
+    """This method is called when the button is clicked"""
+    if self.click_count == 6:
+      self.click_count=1
+      self.image_1.source = "_/theme/1.png"
+      self.continue_button.visible=False
+      time.sleep(0.5)
+    elif self.click_count==5:
+      time.sleep(1)
+      self.continue_button.visible=True
+      self.click_count+=1
+    else:
+      number=self.click_count+1
+      self.image_1.source = f"_/theme/{number}.png"
+      self.click_count+=1
+      time.sleep(0.5)
+
+  @handle("continue_button", "click")
+  def continue_button_click(self, **event_args):
+    self.continue_button.text="Let's go!"
+    time.sleep(1)
+    open_form('Form3')
+
+    
