@@ -1,0 +1,40 @@
+from ._anvil_designer import Form4Template
+from anvil import *
+import anvil.js
+
+class Form4(Form4Template):
+  def __init__(self, **properties):
+    self.init_components(**properties)
+    self.step = 1
+    self.challenge_label.text = "Challenge 1: Get maximum bokeh without overexposing (too bright)."
+    
+    # Grab the HTML button directly from this Form's DOM node—works immediately!
+    dom = anvil.js.get_dom_node(self)
+    btn = dom.querySelector("#take-shot")
+    if btn:
+      btn.addEventListener("click", self.on_shoot_click)
+
+  @handle("button_1", "click")
+  def button_1_click(self, **event_args):
+    open_form('Form2')
+
+  def on_shoot_click(self, event=None):
+    dom = anvil.js.get_dom_node(self)
+    apertures = ["f2.8", "f4", "f5.6", "f8"]
+    shutters  = ["50", "100", "250"]
+    
+    ap = apertures[int(dom.querySelector("#ap-slider").value)]
+    ss = shutters[int(dom.querySelector("#ss-slider").value)]
+    self.check_shot(ap, ss)
+
+  def check_shot(self, aperture, shutter):
+    if self.step == 1 and aperture == "f2.8" and shutter == "100":
+      self.step = 2
+      self.challenge_label.text = "I've seen worse. Now Challenge 2: Make the background sharp, without underexposing the image (too dark)."
+
+    elif self.step == 2 and aperture == "f8" and shutter == "50":
+      self.step = 3
+      self.challenge_label.text = "Fine, last one. Challenge 3/3: Take the darkest shot with the sharpest background."
+
+    elif self.step == 3 and aperture == "f8" and shutter == "250":
+      self.challenge_label.text = "All challenges complete! Great job, now go out and take some pictures. "
